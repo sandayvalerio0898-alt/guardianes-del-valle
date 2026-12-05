@@ -1359,6 +1359,8 @@ function towerPanel(){const t=selT,h=H[t.k],p=$('panel');buildPad=null;p.hidden=
 cv.addEventListener('pointerdown',ev=>{if(mode==='start'||mode==='end'||!$('ov').hidden)return;const r=cv.getBoundingClientRect(),x=(ev.clientX-r.left)/r.width*LW,y=(ev.clientY-r.top)/r.height*LH;
  if(y>720)return;
  if(spellSel){if(y>MID+16){cast(P,spellSel,x,y);spellSel=null;updBar()}else tip('Los hechizos se tiran en tu lado del valle');return}
+ if(selU){const u=selU;selU=null;const t=u.own;if(!u.gone&&u.hp>0&&t&&towersOf(P).includes(t)){const R=H[t.k].rng[t.lv-1]*(t.rngM||1);let rx=x,ry=y;const d=Math.hypot(rx-t.x,ry-t.y);if(d>R){rx=t.x+(rx-t.x)/d*R;ry=t.y+(ry-t.y)/d*R}ry=Math.max(MID+20,ry);u.rx=rx;u.ry=ry;u.man=1;for(const e of P.en)if(e.blk===u)e.blk=null;fx.push({t:'mark',x:rx,y:ry,life:.8,max:.8});tip('🚩 En camino')}return}
+ {const u=P.sold.find(s=>s.own&&s.kind&&s.kind!=='gri'&&!s.gone&&s.hp>0&&Math.hypot(s.x-x,s.y-12-y)<18);if(u){selU=u;const t=u.own,R=H[t.k].rng[t.lv-1]*(t.rngM||1);closePanel();fx.push({t:'ring',x:t.x,y:t.y,r:R,c:'#ffd23f',life:2.5,max:2.5});burst(u.x,u.y-14,'#ffd23f',8,80);tip('Toca a dónde lo mandas (dentro del círculo)',2.5);return}}
  if(rallyT){const t=rallyT;rallyT=null;if(!towersOf(P).includes(t))return;const R=H[t.k].rng[t.lv-1]*(t.rngM||1);let rx=x,ry=y;const d=Math.hypot(rx-t.x,ry-t.y);if(d>R){rx=t.x+(rx-t.x)/d*R;ry=t.y+(ry-t.y)/d*R}ry=Math.max(MID+20,ry);t.rx=rx;t.ry=ry;const off=[[-12,0],[12,0],[0,12]];for(const u of P.sold)if(u.own===t){const o=off[(u.slot||0)%3];u.rx=rx+o[0];u.ry=ry+o[1];for(const e of P.en)if(e.blk===u)e.blk=null}fx.push({t:'mark',x:rx,y:ry,life:.8,max:.8});tip('🚩 Tropas en camino');return}
  if(y<MID+16){closePanel();tip('Ese es el valle del rival: él juega solo');return}
  const pad=P.pads.find(p=>Math.hypot(p.x-x,(p.y-y)*1.3)<25);
@@ -1554,7 +1556,7 @@ function upAnim(k,lv0,xg,ups){const a=statsOf(k,lv0),b=statsOf(k,lv0+1),o=$('ov'
 function levelUpShow(ups,done){if(!ups.length)return done();const L=ups.shift(),rw=lvReward(L),out=give(rw);save();const o=$('ov');
  o.innerHTML='<div class="rays"></div><h4>¡NUEVO NIVEL!</h4><div class="lvbig">'+L+'</div><p>Tus recompensas:</p><div class="rcards">'+out.map(cardHtml).join('')+'</div><button id="ovb">Aceptar</button>';o.hidden=false;
  $('ovb').onclick=()=>{o.hidden=true;levelUpShow(ups,done)}}
-let rallyT=null,collTab='g',roadTab='t',collSort='rar';
+let rallyT=null,selU=null,collTab='g',roadTab='t',collSort='rar';
 const RORD={'Legendaria':4,'Épica':3,'Rara':2,'Común':1};
 function collSortF(a,b){const ca=chOf(a),cb=chOf(b);if(!!cb.u!==!!ca.u)return (cb.u?1:0)-(ca.u?1:0);if(collSort==='lv')return cb.lv-ca.lv||RORD[RAR[b]]-RORD[RAR[a]];if(collSort==='pow')return lvMul(cb.lv)*tierM(b)-lvMul(ca.lv)*tierM(a);if(collSort==='ar')return arOf(a)-arOf(b);return RORD[RAR[b]]-RORD[RAR[a]]||cb.lv-ca.lv}
 const sortBar=()=>'<div class="sortb"><small>Ordenar:</small>'+[['rar','💎 Rareza'],['pow','💪 Poder'],['lv','⬆ Nivel'],['ar','🏟️ Arena']].map(([k,t])=>'<button data-cs="'+k+'" class="'+(collSort===k?'on':'')+'">'+t+'</button>').join('')+'</div>';
