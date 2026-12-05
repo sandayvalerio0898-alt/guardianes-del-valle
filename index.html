@@ -1415,7 +1415,7 @@ const upReady=()=>ROSTER.filter(k=>canUp(k)).length;
 function claimAll(kind){let out=[];
  if(kind==='road')ROAD.forEach((r,i)=>{if(SV.troph>=r[0]&&!SV.roadC.includes(i)){SV.roadC.push(i);out.push(...give(r[1]))}});
  if(kind==='pass'){const L=passLv(),p=passS();for(let i=1;i<=L;i++){if(!p.cl.includes(i)){p.cl.push(i);out.push(...passRw(PASSR[i]))}if(p.prem&&!p.pc.includes(i)){p.pc.push(i);out.push(...passRw(PASSP[i]))}}}
- if(kind==='miss'){if(SV.gift!==today()){SV.gift=today();out.push(...give({c:50,r:5}))}for(const mi of SV.miss)if(!mi.c&&mi.p>=MISS[mi.id][1]){mi.c=1;out.push(...give(MISS[mi.id][2]));out.push(...give({e:8}));addStars(5,out);if(SV.miss.every(x=>x.c)&&Math.random()<.5)addPz(1,out)}}
+ if(kind==='miss'){if(SV.gift!==today()){SV.gift=today();out.push(...give({c:50,r:5}))}for(const mi of SV.miss)if(!mi.c&&mi.p>=MISS[mi.id][1]){mi.c=1;out.push(...give(MISS[mi.id][2]));out.push(...give({e:8}));addStars(5,out);if(SV.miss.every(x=>x.c)&&Math.random()<.3)addPz(1,out)}}
  if(!out.length)return tipM('No hay nada para reclamar');save();confetti();rewardPop('¡Todo reclamado!',mergeOut(out))}
 function upgradeAll(){const done=[];let xg=0,ups=[];for(let g=0;g<60;g++){const ks=ROSTER.filter(k=>canUp(k)).sort((a,b)=>LVC[SV.ch[a].lv+1]-LVC[SV.ch[b].lv+1]);if(!ks.length)break;const k=ks[0],c=SV.ch[k];SV.cry=(SV.cry||0)-crNeed(k,c.lv+1);SV.coins-=LVC[c.lv+1];c.f-=LVF[c.lv+1];c.lv++;const x=10+c.lv*10;xg+=x;ups=ups.concat(gainXP(x));const d=done.find(o=>o.k===k);if(d)d.to=c.lv;else done.push({k,from:c.lv-1,to:c.lv})}
  if(!done.length)return tipM('Te faltan fragmentos u oro para mejorar');save();sparkle();const o=$('ov');o.innerHTML='<div class="rays"></div><h4>¡Mejoras listas!</h4><div class="rcards">'+done.map((d,i)=>'<div class="rc" style="--d:'+i*.15+'s;--rc:'+RCOL[RAR[d.k]]+'">'+pimg(d.k)+'<b>Nv '+d.from+' → '+d.to+'</b><small>'+nameOf(d.k).split(' ')[0]+'</small></div>').join('')+'</div><p class="xpg">+'+xg+' XP de jugador</p><button id="ovb">¡Genial!</button>';o.hidden=false;$('ovb').onclick=()=>{o.hidden=true;levelUpShow(ups,renderMenu)}}
@@ -1519,7 +1519,7 @@ function renderMenu(){const m=$('menu'),ai=arenaIdx(SV.troph),d=dots(),nx=ARENAS
  m.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{view='coll';collTab='g';renderMenu()});
  m.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{if(!b.dataset.k)return;detailK=b.dataset.k;view='detail';renderMenu();m.querySelector('.mbody .mscroll')&&(m.querySelector('.mbody .mscroll').scrollTop=0)});
  m.querySelectorAll('[data-gift]').forEach(b=>b.onclick=()=>{if(SV.gift===today())return;SV.gift=today();const o=give({c:50,r:5});save();rewardPop('Regalo diario',o)});
- m.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const mi=SV.miss[+b.dataset.m];if(mi.c||mi.p<MISS[mi.id][1])return;mi.c=1;const o=give(MISS[mi.id][2]);o.push(...give({e:8}));if(SV.miss.every(x=>x.c)&&Math.random()<.5)addPz(1,o);addStars(5,o);save();rewardPop('¡Misión cumplida!',o)});
+ m.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const mi=SV.miss[+b.dataset.m];if(mi.c||mi.p<MISS[mi.id][1])return;mi.c=1;const o=give(MISS[mi.id][2]);o.push(...give({e:8}));if(SV.miss.every(x=>x.c)&&Math.random()<.3)addPz(1,o);addStars(5,o);save();rewardPop('¡Misión cumplida!',o)});
  m.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{const i=+b.dataset.r;if(SV.roadC.includes(i)||SV.troph<ROAD[i][0])return;SV.roadC.push(i);const o=give(ROAD[i][1]);save();rewardPop('¡Premio del camino!',o)});
  m.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{const it=SV.shop.items[+b.dataset.buy];if(it.b)return;if(it.t==='free'){it.b=1;SV.coins+=it.c;save();rewardPop('¡Gratis!',[{c:it.c}]);return}if(SV.coins<it.price)return tipM('No tienes suficiente oro');SV.coins-=it.price;it.b=1;if(it.t==='cup'){const o=[];addCup(it.r,it.n,o);save();rewardPop('¡Compra hecha!',o);return}addFrag(it.k,it.n);save();rewardPop('¡Compra hecha!',[{k:it.k,n:it.n}])});
  const f=$('fight');if(f)f.onclick=()=>{if(!SV.deck.length){view='coll';return renderMenu()}startBattle()};
@@ -1559,7 +1559,7 @@ function matchEnd(win,tie){SV.games++;if(win)SV.wins++;const first=SV.first;
  const coins=first?150:win?70+wave*5+P.lives*15+(perfect?100:0):8+wave*2;SV.coins+=coins;const out=[{c:coins}];
  if(first){addFrag('lira',10);out.push({k:'lira',n:10})}
  const drops=first?1:win?2+(P.lives>=3?1:0)+(perfect?1:0):0;for(let i=0;i<drops;i++){const k=pickRandChar(),n=win?3+Math.floor(Math.random()*5)+(perfect?3:0):1+Math.floor(Math.random()*3);addFrag(k,n);out.push({k,n})}
- if(win)out.push(...give({e:perfect?6:3}));if(perfect&&Math.random()<.1)addPz(1,out);{const na=arenaIdx(SV.troph);if(na>(SV.arMax||0)){out.push(...give({e:150*(na-(SV.arMax||0))}));SV.arMax=na}}
+ if(win)out.push(...give({e:perfect?6:3}));if(perfect&&Math.random()<.09)addPz(1,out);{const na=arenaIdx(SV.troph);if(na>(SV.arMax||0)){out.push(...give({e:150*(na-(SV.arMax||0))}));SV.arMax=na}}
  if(win){rollCup(out,perfect?1.6:1);if(perfect)rollCup(out,1.3)}else if(Math.random()<.15)addCup('Común',1,out);
  addStars(win?(perfect?15:10):4,out);
  const prog={win:win?1:0,kills:ST.kills,spells:ST.spells,wave:0,lv4:ST.lv4,boss:ST.boss,games:1,ult:ST.ult};
