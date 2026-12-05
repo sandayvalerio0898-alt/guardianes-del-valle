@@ -424,6 +424,7 @@ i.ok{position:absolute;inset:0;display:grid;place-items:center;font-style:normal
 .cmbb{position:absolute;z-index:6;bottom:36px;left:4px;font-style:normal;font-size:12px;width:22px;height:22px;display:grid;place-items:center;border-radius:50%;background:linear-gradient(#ffd23f,#e08a00);border:1.5px solid #fff;box-shadow:0 0 8px #ffd23f;animation:breathe 1.4s infinite}
 .sortb{display:flex;align-items:center;gap:5px;margin:6px 12px 2px;flex-wrap:wrap}.sortb small{font-size:11px;opacity:.75}.sortb button{border:1px solid rgba(127,216,255,.4);background:rgba(255,255,255,.06);color:#dfefff;border-radius:10px;padding:4px 8px;font-size:11px;font-weight:800}.sortb button.on{background:linear-gradient(#7fd8ff,#2a7fd6);color:#fff;border-color:#fff}
 @keyframes flk{0%,100%{box-shadow:0 0 0 0 #ffd23f}50%{box-shadow:0 0 0 5px #ffd23f,0 0 24px #ffd23f}}.card.flashk{animation:flk .55s 4;z-index:5}.ctabs button{position:relative}.ctabs .dot{position:absolute;top:4px;right:6px}
+.rallyb{flex:1;background:linear-gradient(#ffd23f,#e08a00)!important;color:#3a1a00!important}
 </style>
  <div id="bar">
   <button id="hb" aria-label="Poder de Takeo"><canvas id="hbc" width="120" height="120"></canvas><span id="hbhp"><b></b></span><span class="cd" id="hbcd"></span></button>
@@ -1350,13 +1351,15 @@ function towerPanel(){const t=selT,h=H[t.k],p=$('panel');buildPad=null;p.hidden=
   p.querySelectorAll('.pathbtn').forEach(b=>b.onclick=()=>{if(upgrade(P,t,b.dataset.p)){updHud();towerPanel()}})}
  else{const nd=t.lv===1?h.d[1]:(t.path==='b'?h.descB[1]:h.descA[1]);
   p.innerHTML='<button class="x" aria-label="Cerrar">×</button><h3 style="color:'+h.c+'">'+h.n+' · nivel '+t.lv+'/4</h3>'+(t.lv>=3?'<p style="margin:0;opacity:.75">'+(t.path==='b'?h.nameB:h.nameA)+'</p>':'')+'<p>'+(t.lv<4?'Siguiente: ':'Nivel máximo: ')+nd+'</p><div class="row">'+
-  (t.lv<4?'<button class="up"'+(P.gold<next?' disabled':'')+'>Mejorar · '+next+'</button>':'')+'<button class="sell">Vender · '+sellV+'</button></div>';
+  (t.lv<4?'<button class="up"'+(P.gold<next?' disabled':'')+'>Mejorar · '+next+'</button>':'')+'<button class="sell">Vender · '+sellV+'</button></div>'+(h.sum&&h.sum!=='gri'?'<div class="row" style="margin-top:6px"><button class="rallyb">🚩 Mover tropas</button></div>':'');
+  {const rb=p.querySelector('.rallyb');if(rb)rb.onclick=()=>{rallyT=t;closePanel();const R=H[t.k].rng[t.lv-1]*(t.rngM||1);fx.push({t:'ring',x:t.x,y:t.y,r:R,c:'#ffd23f',life:3,max:3});tip('Toca dónde quieres a tus tropas (dentro del círculo)',3)}}
   const u=p.querySelector('.up');if(u)u.onclick=()=>{if(upgrade(P,t)){updHud();towerPanel()}}}
  p.querySelector('.x').onclick=closePanel;{const sb=p.querySelector('.sell');sb.onclick=()=>{if(sb.dataset.ok){sell();return}sb.dataset.ok=1;sb.classList.add('sure');sb.textContent='¿Seguro? Toca otra vez · '+sellV;setTimeout(()=>{if(sb.isConnected){delete sb.dataset.ok;sb.classList.remove('sure');sb.textContent='Vender · '+sellV}},2500)}}}
 
 cv.addEventListener('pointerdown',ev=>{if(mode==='start'||mode==='end'||!$('ov').hidden)return;const r=cv.getBoundingClientRect(),x=(ev.clientX-r.left)/r.width*LW,y=(ev.clientY-r.top)/r.height*LH;
  if(y>720)return;
  if(spellSel){if(y>MID+16){cast(P,spellSel,x,y);spellSel=null;updBar()}else tip('Los hechizos se tiran en tu lado del valle');return}
+ if(rallyT){const t=rallyT;rallyT=null;if(!towersOf(P).includes(t))return;const R=H[t.k].rng[t.lv-1]*(t.rngM||1);let rx=x,ry=y;const d=Math.hypot(rx-t.x,ry-t.y);if(d>R){rx=t.x+(rx-t.x)/d*R;ry=t.y+(ry-t.y)/d*R}ry=Math.max(MID+20,ry);t.rx=rx;t.ry=ry;const off=[[-12,0],[12,0],[0,12]];for(const u of P.sold)if(u.own===t){const o=off[(u.slot||0)%3];u.rx=rx+o[0];u.ry=ry+o[1];for(const e of P.en)if(e.blk===u)e.blk=null}fx.push({t:'mark',x:rx,y:ry,life:.8,max:.8});tip('🚩 Tropas en camino');return}
  if(y<MID+16){closePanel();tip('Ese es el valle del rival: él juega solo');return}
  const pad=P.pads.find(p=>Math.hypot(p.x-x,(p.y-y)*1.3)<25);
  if(pad){if(pad.t){selT=pad.t;towerPanel()}else{buildPad=pad;buildPanel()}return}
@@ -1551,7 +1554,7 @@ function upAnim(k,lv0,xg,ups){const a=statsOf(k,lv0),b=statsOf(k,lv0+1),o=$('ov'
 function levelUpShow(ups,done){if(!ups.length)return done();const L=ups.shift(),rw=lvReward(L),out=give(rw);save();const o=$('ov');
  o.innerHTML='<div class="rays"></div><h4>¡NUEVO NIVEL!</h4><div class="lvbig">'+L+'</div><p>Tus recompensas:</p><div class="rcards">'+out.map(cardHtml).join('')+'</div><button id="ovb">Aceptar</button>';o.hidden=false;
  $('ovb').onclick=()=>{o.hidden=true;levelUpShow(ups,done)}}
-let collTab='g',roadTab='t',collSort='rar';
+let rallyT=null,collTab='g',roadTab='t',collSort='rar';
 const RORD={'Legendaria':4,'Épica':3,'Rara':2,'Común':1};
 function collSortF(a,b){const ca=chOf(a),cb=chOf(b);if(!!cb.u!==!!ca.u)return (cb.u?1:0)-(ca.u?1:0);if(collSort==='lv')return cb.lv-ca.lv||RORD[RAR[b]]-RORD[RAR[a]];if(collSort==='pow')return lvMul(cb.lv)*tierM(b)-lvMul(ca.lv)*tierM(a);if(collSort==='ar')return arOf(a)-arOf(b);return RORD[RAR[b]]-RORD[RAR[a]]||cb.lv-ca.lv}
 const sortBar=()=>'<div class="sortb"><small>Ordenar:</small>'+[['rar','💎 Rareza'],['pow','💪 Poder'],['lv','⬆ Nivel'],['ar','🏟️ Arena']].map(([k,t])=>'<button data-cs="'+k+'" class="'+(collSort===k?'on':'')+'">'+t+'</button>').join('')+'</div>';
