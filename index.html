@@ -245,6 +245,7 @@ button.sell.sure{background:#c0283a!important;color:#fff!important;animation:pop
 .skbf{display:block;font-style:normal;font-size:11px;line-height:1.2;color:#7dffb0;margin:2px 4px 4px;font-weight:700}
 .sndb{position:absolute!important;left:auto!important;right:12px!important;top:54px!important;width:auto!important;display:flex;gap:6px;z-index:5}.sndb button{width:32px;height:32px;border-radius:50%;border:2px solid #ffd25a88;background:rgba(20,14,30,.8);font-size:15px;padding:0;line-height:1}.sndb button.off{opacity:.55;border-color:#666}
 .accb{width:100%;margin:6px 0 2px;padding:8px 12px;border-radius:14px;border:2px solid #4a8cff;background:linear-gradient(#1d2a55,#12193a);color:#fff;text-align:left;display:block}.accb b{display:block;font-size:15px}.accb small{display:block;font-size:11px;opacity:.75}.accb.in{border-color:#3ad17a;background:linear-gradient(#173a2a,#0f2419)}
+#gate{position:fixed;inset:0;z-index:9999;background:#0b0714 url(img/menu.webp) center/cover;display:flex;align-items:center;justify-content:center;padding:24px}#gate[hidden]{display:none}#gate .gbox{background:rgba(12,8,22,.82);border:2px solid #ffd25a66;border-radius:22px;padding:26px 22px;max-width:360px;text-align:center;color:#fff;box-shadow:0 10px 40px #000a}#gate h1{font:400 44px/1 Bangers,Impact,sans-serif;letter-spacing:1px;color:#ffd25a;text-shadow:0 3px 0 #6a1a08,0 0 18px #ff8a2a88;margin:0 0 14px}#gate p{font-size:15px;line-height:1.35;opacity:.9}#gate .gbtn{margin-top:14px;width:100%;padding:14px;border-radius:14px;border:0;background:#fff;color:#222;font:700 17px system-ui;display:flex;gap:10px;align-items:center;justify-content:center}#gate .gG{font:800 20px system-ui;color:#4285f4}#gate .gm{color:#ff9a8a;font-size:13px;min-height:16px}
 .duelb{width:100%;min-height:46px;margin-top:8px;border-radius:16px;background:linear-gradient(#7a4cff,#3a1a9a);border:3px solid #1a0a4a;font:400 24px Bangers,Impact,sans-serif;letter-spacing:1.5px;color:#fff;text-shadow:0 2px 0 #000}
 @keyframes breathe{50%{transform:scale(1.035);filter:brightness(1.12)}}
 .dslot.full img{animation:bob 2.6s ease-in-out infinite}
@@ -786,26 +787,30 @@ const FBC={apiKey:"AIzaSyDA2beC9HTGh0npNJh7dcl31bCqCaRDVu4",authDomain:"guardian
 const ACC={user:null,ref:null,ready:false,busy:0,again:0,tm:null,auth:null,db:null,st:'',
  can(){return !AUTO&&/github\.io$/.test(location.hostname)||/acc/.test(location.hash)},
  load(cb){if(window.firebase&&firebase.firestore)return cb();const L=['firebase-app-compat','firebase-auth-compat','firebase-firestore-compat'];let i=0;const nx=()=>{if(i>=L.length)return cb();const s=document.createElement('script');s.src='lib/fb/'+L[i++]+'.js';s.onload=nx;s.onerror=()=>{this.st='err'};document.head.appendChild(s)};nx()},
- init(){if(!this.can())return;this.st='load';this.load(()=>{try{firebase.initializeApp(FBC);this.auth=firebase.auth();this.db=firebase.firestore();this.auth.getRedirectResult().catch(()=>{});this.auth.onAuthStateChanged(u=>this.onUser(u))}catch(e){this.st='err'}})},
+ init(){if(!this.can())return;this.st='load';gate();this.load(()=>{try{firebase.initializeApp(FBC);this.auth=firebase.auth();this.db=firebase.firestore();this.auth.getRedirectResult().catch(()=>{});this.auth.onAuthStateChanged(u=>this.onUser(u))}catch(e){this.st='err'}})},
  login(){if(!this.auth){tipM('Cargando… intenta de nuevo en un segundo');return}const p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});
-  this.auth.signInWithPopup(p).catch(e=>{const c=e&&e.code||'';if(/popup-blocked|operation-not-supported|web-storage/.test(c))this.auth.signInWithRedirect(p);else if(!/popup-closed|cancelled-popup/.test(c))tipM('No se pudo entrar: '+c)})},
+  this.auth.signInWithPopup(p).catch(e=>{const c=e&&e.code||'';if(/popup-blocked|operation-not-supported|web-storage/.test(c))this.auth.signInWithRedirect(p);else if(!/popup-closed|cancelled-popup/.test(c))gateMsg('No se pudo entrar ('+c+'). Intenta otra vez.')})},
  logout(){if(this.auth)this.auth.signOut()},
  score(x){return (x.plv||0)*1e7+(x.troph||0)*100+(x.xp||0)},
  pack(){const n=v=>Math.max(0,Math.round(+v||0));return{sv:JSON.stringify(SV),coins:n(SV.coins),troph:n(SV.troph),plv:n(SV.plv),xp:n(SV.xp),ess:n(SV.ess),cry:n(SV.cry),name:(this.user&&this.user.displayName||'').slice(0,40),t:firebase.firestore.FieldValue.serverTimestamp()}},
- async onUser(u){this.user=u;this.ready=false;this.ref=null;if(!u){this.st='out';rmenu();return}this.st='sync';rmenu();
+ async onUser(u){this.user=u;this.ready=false;this.ref=null;if(!u){this.st='out';gate();rmenu();return}this.st='sync';gate();rmenu();
   try{this.ref=this.db.collection('users').doc(u.uid);const sn=await this.ref.get();
    if(sn.exists){const d=sn.data();let c=null;try{c=fixSave(JSON.parse(d.sv));Object.assign(c,{coins:d.coins,troph:d.troph,plv:d.plv,xp:d.xp,ess:d.ess,cry:d.cry})}catch(e){}
-    if(c&&(this.score(c)>=this.score(SV)||(SV.games||0)<2)){SV=c;try{localStorage.setItem('gv_save',JSON.stringify(SV))}catch(e){}this.ready=true}else{this.ready=true;this.push(1)}}
+    if(c){SV=c;try{localStorage.setItem('gv_save',JSON.stringify(SV))}catch(e){}this.ready=true}else{this.ready=true;this.push(1)}}
    else{this.ready=true;await this.ref.set(this.pack())}
-   this.st='in';rmenu()}catch(e){this.st='in';this.ready=true;rmenu()}},
+   this.st='in';gate();try{showMenu(view==='detail'?'coll':view||'home')}catch(e){rmenu()}}catch(e){this.st='err';this.ready=false;gate()}},
  push(now){if(!this.ref||!this.ready)return;clearTimeout(this.tm);this.tm=setTimeout(()=>this.write(),now?50:2500)},
  write(){if(this.busy){this.again=1;return}this.busy=1;this.ref.set(this.pack()).then(()=>{this.bad=0}).catch(e=>{this.bad=(this.bad||0)+1;setTimeout(()=>this.push(),Math.min(120000,15000*this.bad))}).finally(()=>{this.busy=0;if(this.again){this.again=0;this.push()}})}};
+function gate(){if(!ACC.can())return;let g=$('gate');if(!g){g=document.createElement('div');g.id='gate';document.body.appendChild(g)}
+ const st=ACC.st;if(st==='in'&&ACC.ready){g.hidden=true;return}g.hidden=false;
+ g.innerHTML='<div class="gbox"><h1>Guardianes<br>del Valle</h1>'+(st==='sync'?'<p class="gs">☁️ Cargando tu progreso…</p>':st==='load'?'<p class="gs">Cargando…</p>':st==='err'?'<p class="gs">No hay conexión con el servidor. Revisa tu internet.</p><button class="gbtn" onclick="location.reload()">Reintentar</button>':'<p>Entra con tu cuenta de Google para jugar. Tu progreso queda guardado y puedes seguir en cualquier celular.</p><button class="gbtn" data-acc="in"><span class="gG">G</span> Entrar con Google</button>')+'<p class="gm" id="gmsg"></p></div>'}
+function gateMsg(t){const m=$('gmsg');if(m)m.textContent=t;else tipM(t)}
 function rmenu(){try{if(!$('menu').hidden&&view==='home')renderMenu()}catch(e){}}
 function tipM(t){try{const o=$('ov');o.hidden=false;o.innerHTML='<p>'+t+'</p><button id="ovb">OK</button>';$('ovb').onclick=()=>{o.hidden=true}}catch(e){}}
 function accHtml(){if(!ACC.can())return '';const u=ACC.user;
  if(ACC.st==='in'&&u)return '<button class="accb in" data-acc="out"><b>☁️ '+(u.displayName||'Jugador').split(' ')[0]+'</b><small>Progreso guardado en tu cuenta · toca para salir</small></button>';
  if(ACC.st==='sync')return '<button class="accb" disabled><b>☁️ Sincronizando…</b></button>';
- return '<button class="accb" data-acc="in"><b>Entrar con Google</b><small>Guarda tu progreso y juega en cualquier celular</small></button>'}
+ return ''}
 document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('[data-acc]');if(!b)return;ev.stopPropagation();if(b.dataset.acc==='in')ACC.login();else{const o=$('ov');o.hidden=false;o.innerHTML='<h2>¿Salir de tu cuenta?</h2><p>Tu progreso queda guardado en la nube. En este celular seguirás jugando sin guardar en la cuenta.</p><button id="ovb">Salir</button><button id="ovc" style="margin-top:8px;opacity:.8">Cancelar</button>';$('ovb').onclick=()=>{o.hidden=true;ACC.logout()};$('ovc').onclick=()=>{o.hidden=true}}},true);
 // ===== SONIDO Y MÚSICA =====
 const AU={ctx:null,buf:{},last:{},mg:null,sg:null,mel:null,cur:null,ok:false,
@@ -1904,7 +1909,7 @@ document.querySelectorAll('.spb canvas').forEach(c=>spellIcon(c.getContext('2d')
  if(false)showOv('<canvas id="ovh" width="240" height="240"></canvas><h2>Guardianes del Valle</h2><h4>Invasión alienígena · Tú contra el rival</h4><ul><li>Toca un círculo de piedra para poner un guardián, y tócalo otra vez para mejorarlo.</li><li>Toca tu mapa para mover a Takeo, tu héroe. Él frena a los aliens. Su botón abajo lanza el Corte Astral.</li><li>Usa los 3 hechizos y aguanta más que el rival. Gana el que no se quede sin vidas.</li></ul><button id="ovb">Jugar</button>',()=>{mode='idle';updHud();updBar();if(AUTO)startWave()});
  }
 if(AUTO){SV.first=0;mode='idle';$('ov').hidden=true;startWave()}else boot();
-setTimeout(()=>{try{ACC.init()}catch(e){}},600);
+setTimeout(()=>{try{ACC.init()}catch(e){}},0);
 if(!AUTO){const dq=(new URLSearchParams(location.search).get('duel')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,4);if(dq.length===4)setTimeout(()=>{if(SV.first){SV.first=0;save()}showMenu('home');duelMenu(dq);duelJoin(dq)},1200)}
 let last=performance.now(),tick=0;
 function frame(n){requestAnimationFrame(frame);try{frameBody(n)}catch(err){console.error(err)}}

@@ -21,7 +21,12 @@ service cloud.firestore {
     match /users/{uid} {
       allow read: if request.auth != null && request.auth.uid == uid;
       allow create: if request.auth != null && request.auth.uid == uid
-        && datosOk(request.resource.data);
+        && datosOk(request.resource.data)
+        && request.resource.data.coins <= 60000
+        && request.resource.data.troph <= 4000
+        && request.resource.data.plv <= 40
+        && request.resource.data.ess <= 5000
+        && request.resource.data.cry <= 40;
       allow update: if request.auth != null && request.auth.uid == uid
         && datosOk(request.resource.data)
         && sube('coins', 5000, 15)
