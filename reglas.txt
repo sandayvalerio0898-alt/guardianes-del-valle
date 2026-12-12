@@ -18,6 +18,63 @@ service cloud.firestore {
       return request.resource.data[campo] <= resource.data[campo] + base + porSegundo * seg;
     }
 
+    function signed() { return request.auth != null; }
+
+    // Correo para todos: solo se escribe desde la consola de Firebase
+    match /mail/{id} {
+      allow read: if signed();
+      allow write: if false;
+    }
+
+    // Jefe mundial: cada jugador escribe solo su puntaje
+    match /bossScores/{id} {
+      allow read: if signed();
+      allow create: if signed() && id == string(request.resource.data.week) + '_' + request.auth.uid
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['uid','name','week','best','tot','t'])
+        && request.resource.data.best is int && request.resource.data.best <= 20000000
+        && request.resource.data.tot is int && request.resource.data.tot <= 60000000
+        && request.resource.data.name is string && request.resource.data.name.size() <= 20;
+      allow update: if signed() && resource.data.uid == request.auth.uid
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.week == resource.data.week
+        && request.resource.data.keys().hasOnly(['uid','name','week','best','tot','t'])
+        && request.resource.data.best is int && request.resource.data.best <= 20000000
+        && request.resource.data.tot is int && request.resource.data.tot >= resource.data.tot
+        && request.resource.data.tot <= resource.data.tot + 20000000
+        && request.resource.data.name is string && request.resource.data.name.size() <= 20;
+      allow delete: if false;
+    }
+
+    // Clanes
+    match /clans/{cid} {
+      allow read: if signed();
+      allow create: if signed() && request.resource.data.owner == request.auth.uid
+        && request.resource.data.keys().hasOnly(['name','owner','t'])
+        && request.resource.data.name is string && request.resource.data.name.size() >= 1
+        && request.resource.data.name.size() <= 20;
+      allow update, delete: if false;
+
+      match /members/{uid} {
+        allow read: if signed();
+        allow create, update: if signed() && request.auth.uid == uid
+          && request.resource.data.keys().hasOnly(['name','troph','t'])
+          && request.resource.data.name is string && request.resource.data.name.size() <= 20
+          && request.resource.data.troph is int;
+        allow delete: if signed() && request.auth.uid == uid;
+      }
+
+      match /chat/{m} {
+        allow read: if signed();
+        allow create: if signed() && request.resource.data.uid == request.auth.uid
+          && request.resource.data.keys().hasOnly(['uid','name','text','t'])
+          && request.resource.data.text is string && request.resource.data.text.size() >= 1
+          && request.resource.data.text.size() <= 200
+          && exists(/databases/$(database)/documents/clans/$(cid)/members/$(request.auth.uid));
+        allow update, delete: if false;
+      }
+    }
+
     match /users/{uid} {
       allow read: if request.auth != null && request.auth.uid == uid;
       allow create: if request.auth != null && request.auth.uid == uid
