@@ -1,0 +1,35 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function datosOk(d) {
+      return d.keys().hasOnly(['sv','coins','troph','plv','xp','ess','cry','name','t'])
+        && d.sv is string && d.sv.size() < 400000
+        && d.coins is int && d.coins >= 0 && d.coins <= 5000000
+        && d.troph is int && d.troph >= 0 && d.troph <= 20000
+        && d.plv is int && d.plv >= 1 && d.plv <= 500
+        && d.xp is int && d.ess is int && d.cry is int
+        && d.name is string && d.name.size() <= 40
+        && d.t == request.time;
+    }
+
+    function sube(campo, base, porSegundo) {
+      let seg = (request.time.toMillis() - resource.data.t.toMillis()) / 1000;
+      return request.resource.data[campo] <= resource.data[campo] + base + porSegundo * seg;
+    }
+
+    match /users/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow create: if request.auth != null && request.auth.uid == uid
+        && datosOk(request.resource.data);
+      allow update: if request.auth != null && request.auth.uid == uid
+        && datosOk(request.resource.data)
+        && sube('coins', 5000, 15)
+        && sube('troph', 80, 0.2)
+        && sube('ess', 400, 1)
+        && sube('cry', 6, 0.01)
+        && request.resource.data.plv <= resource.data.plv + 3;
+      allow delete: if false;
+    }
+  }
+}
