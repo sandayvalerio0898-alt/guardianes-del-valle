@@ -821,7 +821,7 @@ function accHtml(){if(!ACC.can())return '';const u=ACC.user;
 document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('[data-acc]');if(!b)return;ev.stopPropagation();if(b.dataset.acc==='in')ACC.login();else{const o=$('ov');o.hidden=false;o.innerHTML='<h2>¿Salir de tu cuenta?</h2><p>Tu progreso queda guardado en la nube. En este celular seguirás jugando sin guardar en la cuenta.</p><button id="ovb">Salir</button><button id="ovc" style="margin-top:8px;opacity:.8">Cancelar</button>';$('ovb').onclick=()=>{o.hidden=true;ACC.logout()};$('ovc').onclick=()=>{o.hidden=true}}},true);
 // ===== SONIDO Y MÚSICA =====
 const AU={ctx:null,buf:{},last:{},mg:null,sg:null,mel:null,cur:null,ok:false,
- names:['arrow','slash','boom','ice','zap','gun','die','up','coin','boss','wave','life','win','lose','chest','click','ult','meteor'],
+ names:['arrow','slash','boom','ice','zap','gun','die','up','coin','boss','wave','life','win','lose','chest','click','ult','meteor','summon'],
  st(){SV.snd=SV.snd||{m:1,s:1};return SV.snd},
  unlock(){if(this.ok||AUTO)return;try{const C=window.AudioContext||window.webkitAudioContext;this.ctx=new C();this.sg=this.ctx.createGain();this.sg.connect(this.ctx.destination);this.mg=this.ctx.createGain();this.mg.connect(this.ctx.destination);this.ok=true;this.apply();
   for(const n of this.names)fetch('snd/'+n+'.mp3').then(r=>r.arrayBuffer()).then(a=>this.ctx.decodeAudioData(a,b=>{this.buf[n]=b},()=>{})).catch(()=>{});
@@ -1302,7 +1302,7 @@ function upSide(S,dt){
 
 /* ---------- rival (IA) ---------- */
 const costOf=(S,c)=>S.disc?Math.ceil(c/2):c;
-function build(S,p,k){const c=costOf(S,H[k].up[0]);if(S.gold<c||p.t)return 0;if(towersOf(S).filter(t=>t.k===k).length>=4){if(S===P)tip('Máximo 4 '+H[k].n+' por partida: combina guardianes');return 0}S.gold-=c;S.disc=0;p.t={k,lv:1,lm:lvMul(S.lv[k]||1)*tierM(k)*homeM(k),cl:S.lv[k]||1,rngM:1+.025*((S.lv[k]||1)-1),spdM:1-.025*((S.lv[k]||1)-1),x:p.x,y:p.y,cd:0,path:null,dir:-1,atk:0,u:H[k].ucd,rm:1,dm:1,boost:0,spent:c,S};talApply(S,p.t);if(S===P)snd('coin',.55,.05);burst(p.x,p.y-8,H[k].c,14);fx.push({t:'ring',x:p.x,y:p.y,r:26,c:H[k].c,life:.5,max:.5});if(S===P)tut('build');return 1}
+function build(S,p,k){const c=costOf(S,H[k].up[0]);if(S.gold<c||p.t)return 0;if(towersOf(S).filter(t=>t.k===k).length>=4){if(S===P)tip('Máximo 4 '+H[k].n+' por partida: combina guardianes');return 0}S.gold-=c;S.disc=0;p.t={k,lv:1,lm:lvMul(S.lv[k]||1)*tierM(k)*homeM(k),cl:S.lv[k]||1,rngM:1+.025*((S.lv[k]||1)-1),spdM:1-.025*((S.lv[k]||1)-1),x:p.x,y:p.y,cd:0,path:null,dir:-1,atk:0,u:H[k].ucd,rm:1,dm:1,boost:0,spent:c,S};talApply(S,p.t);if(S===P)snd('summon',.8,.05);burst(p.x,p.y-8,H[k].c,14);fx.push({t:'ring',x:p.x,y:p.y,r:26,c:H[k].c,life:.5,max:.5});if(S===P)tut('build');return 1}
 function upgrade(S,t,path){const c=costOf(S,H[t.k].up[t.lv]);if(t.lv>=4||S.gold<c)return 0;if(S===P)snd('up',.6,.05);S.gold-=c;S.disc=0;t.spent+=c;if(t.lv===2)t.path=path||'a';t.lv++;if(t.lv===4){t.u=2;if(S===P)ST.lv4=1}fx.push({t:'ring',x:t.x,y:t.y,r:32,c:H[t.k].c,life:.6,max:.6});burst(t.x,t.y-10,H[t.k].c,16);return 1}
 function pickType(S){const ts=towersOf(S),n=k=>ts.filter(t=>t.k===k).length;const opts=S.deck.filter(k=>n(k)<4).map(k=>[k,k==='mira'?(n('mira')<1&&ts.length>=3?3:n('mira')<2?.5:0):k==='kuro'?(n('kuro')<3?2.4:1):3]);
  const tw=opts.reduce((a,o)=>a+o[1],0);let r=Math.random()*tw;for(const o of opts){r-=o[1];if(r<=0)return o[0]}return 'kaze'}
@@ -1424,7 +1424,7 @@ function shards(x,y,n,sp){for(let i=0;i<n;i++){const a=Math.random()*6.283,v=(sp
 function embers(x1,y1,x2,y2,n,c){for(let i=0;i<n;i++){const q=Math.random();P_({k:'spark',x:x1+(x2-x1)*q+(Math.random()-.5)*14,y:y1+(y2-y1)*q+(Math.random()-.5)*14,vx:(Math.random()-.5)*60,vy:-30-Math.random()*60,life:.4+Math.random()*.5,max:.9,c,r:1.2+Math.random()*1.6,g:60,dr:.96})}}
 function shock(x,y,r,c,w){fx.push({t:'shock',x,y,r,c,w:w||6,life:.45,max:.45})}
 function boom(x,y,r,c){fx.push({t:'boom',x,y,r,c,life:.38,max:.38});if(r>=34&&IMG.fx_boom&&fx.filter(f=>f.t==='spr').length<14)sfx('fx_boom',x,y-r*.2,r*1.7,.5,{grow:.5})}
-function sfx(n,x,y,w,life,o){o=o||{};fx.push({t:'spr',n,x,y,w,life,max:life,grow:o.grow||0,rot:o.rot||0,spin:o.spin||0,add:o.add||0,pulse:o.pulse||0,fade:o.fade==null?1:o.fade,fx:o.fx,fy:o.fy,ex:o.ex,ey:o.ey})}
+function sfx(n,x,y,w,life,o){o=o||{};if(n==='fx_boom'&&y>360&&mode!=='menu')snd('boom',.45,.12);fx.push({t:'spr',n,x,y,w,life,max:life,grow:o.grow||0,rot:o.rot||0,spin:o.spin||0,add:o.add||0,pulse:o.pulse||0,fade:o.fade==null?1:o.fade,fx:o.fx,fy:o.fy,ex:o.ex,ey:o.ey})}
 function spr(n,x,y,h,dir,sx,sy,rot){const im=IMG[n],w=h*im.width/im.height;cx.save();cx.translate(x,y);if(rot)cx.rotate(rot);cx.scale(dir*sx,sy);cx.drawImage(im,-w/2,-h,w,h);cx.restore()}
 function sprFlash(n,x,y,h,dir,sx,sy,a){cx.globalCompositeOperation='lighter';cx.globalAlpha=a;spr(n,x,y,h,dir,sx,sy);cx.globalAlpha=1;cx.globalCompositeOperation='source-over'}
 function shadow(x,y,rx,ry){cx.fillStyle='rgba(0,0,0,.32)';cx.beginPath();cx.ellipse(x,y,rx,ry,0,0,7);cx.fill()}
