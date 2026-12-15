@@ -306,6 +306,11 @@ button.sell.sure{background:#c0283a!important;color:#fff!important;animation:pop
 .gm button small{display:block;font-size:9px;opacity:.85}
 .guse{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0}.guse div{background:rgba(30,22,60,.8);border:1px solid #3a2e66;border-radius:12px;padding:8px;display:flex;flex-direction:column;align-items:center;text-align:center}.guse span{font-size:22px}.guse b{font-size:12px}.guse small{font-size:11px;color:#7fe0ff}
 .tapx{font-size:12px;opacity:.65;margin:6px 0 0;animation:tapb 1.4s ease-in-out infinite}@keyframes tapb{50%{opacity:.25}}
+.dmtab{display:grid;grid-template-columns:1fr 1fr;gap:6px}.dmtab button{border-radius:10px;border:2px solid #3a2e66;background:rgba(30,22,60,.9);color:#cfc6ff;font:700 12px system-ui,sans-serif;padding:5px 4px;min-height:0;letter-spacing:0}.dmtab button b{color:#fff;margin-left:4px}
+.dmtab button.on{border-color:#ffd23f;color:#ffd23f;background:linear-gradient(#3a2a10,#24180a)}.dmtab button.r.on{border-color:#ff5a5a;color:#ff8a8a;background:linear-gradient(#3a1010,#240a0a)}
+#ov .dmtab button{border:2px solid #3a2e66!important;background:rgba(30,22,60,.9)!important;color:#cfc6ff!important}#ov .dmtab button.on{border-color:#ffd23f!important;color:#ffd23f!important;background:linear-gradient(#3a2a10,#24180a)!important}#ov .dmtab button.r.on{border-color:#ff5a5a!important;color:#ff8a8a!important;background:linear-gradient(#3a1010,#240a0a)!important}
+#ov .dmtab button{padding:5px 4px!important;min-height:0!important;font:700 12px system-ui,sans-serif!important;letter-spacing:0!important}
+.dmgi{position:relative}.dmlv{position:absolute;left:0;bottom:0;font-style:normal;font-size:9px;font-weight:900;background:#1d6fd8;color:#fff;border-radius:6px;padding:0 4px;border:1px solid #0c3a7a}
 .duelb{width:100%;min-height:46px;margin-top:8px;border-radius:16px;background:linear-gradient(#7a4cff,#3a1a9a);border:3px solid #1a0a4a;font:400 24px Bangers,Impact,sans-serif;letter-spacing:1.5px;color:#fff;text-shadow:0 2px 0 #000}
 @keyframes breathe{50%{transform:scale(1.035);filter:brightness(1.12)}}
 .dslot.full img{animation:bob 2.6s ease-in-out infinite}
@@ -1150,9 +1155,14 @@ function duelEnd(win){const p=PVP;NET.send(duelSnap(),1);NET.send({t:'end'},1);
 addEventListener('pagehide',()=>{if(PVP&&PVP.st==='play')NET.send({t:'bye'},1)});
 if(/bc/.test(location.hash)||window.__dbgOn)window.__dbg=s=>eval(s);
 // ===== DAÑO HECHO (pantalla final)
-function dmgHtml(){const D=P&&P.dmgBy;if(!D)return '';const L=Object.entries(D).filter(x=>x[1]>=1).sort((a,b)=>b[1]-a[1]).slice(0,6);if(!L.length)return '';const tot=L.reduce((a,x)=>a+x[1],0),mx=L[0][1];
- return '<div class="dmgp"><div class="dmgt">⚔️ DAÑO HECHO <span>'+fmtN(Math.round(tot))+'</span></div>'+L.map((x,i)=>{const hk=x[0].startsWith('H:')?x[0].slice(2):null,k=hk||x[0],nm=hk?(HEROS[hk]&&HEROS[hk].n||'Héroe'):(H[k]&&H[k].n||k),pc=Math.round(x[1]/tot*100);
- return '<div class="dmgr'+(i===0?' mvp':'')+'" style="--d:'+(i*.12)+'s"><div class="dmgi">'+pimg(hk?'hero':k)+'</div><div class="dmgb"><div class="dmgn"><b>'+nm+(i===0?' <em>MVP</em>':'')+'</b><span>'+fmtN(Math.round(x[1]))+' · '+pc+'%</span></div><div class="dmgbar"><i style="width:'+Math.max(4,x[1]/mx*100)+'%"></i></div></div></div>'}).join('')+'</div>'}
+let DMGT='p';
+function dmgList(S){const D=S&&S.dmgBy;if(!D)return [];return Object.entries(D).filter(x=>x[1]>=1).sort((a,b)=>b[1]-a[1]).slice(0,6)}
+function dmgRows(S){const L=dmgList(S);if(!L.length)return '<p class="sub">Sin daño registrado.</p>';const tot=L.reduce((a,x)=>a+x[1],0),mx=L[0][1];
+ return L.map((x,i)=>{const hk=x[0].startsWith('H:')?x[0].slice(2):null,k=hk||x[0],nm=hk?(HEROS[hk]&&HEROS[hk].n||'Héroe'):(H[k]&&H[k].n||k),pc=Math.round(x[1]/tot*100),lv=hk?(S.hero&&S.hero.hl||1):((S.lv&&S.lv[k])||1),img=S===P?pimg(hk?'hero':k):'<img src="img/'+k+'.webp" alt="">';
+ return '<div class="dmgr'+(i===0?' mvp':'')+'" style="--d:'+(i*.12)+'s"><div class="dmgi">'+img+'<i class="dmlv">'+lv+'</i></div><div class="dmgb"><div class="dmgn"><b>'+nm+(i===0?' <em>MVP</em>':'')+'</b><span>'+fmtN(Math.round(x[1]))+' · '+pc+'%</span></div><div class="dmgbar"><i style="width:'+Math.max(4,x[1]/mx*100)+'%"></i></div></div></div>'}).join('')}
+function dmgHtml(){if(!P)return '';const tp=dmgList(P).reduce((a,x)=>a+x[1],0),tr=R?dmgList(R).reduce((a,x)=>a+x[1],0):0;if(!tp&&!tr)return '';
+ return '<div class="dmgp"><div class="dmgt">⚔️ DAÑO HECHO</div><div class="dmtab"><button data-dmt="p" class="'+(DMGT==='p'?'on':'')+'">🛡️ Tú <b>'+fmtN(Math.round(tp))+'</b></button><button data-dmt="r" class="r '+(DMGT==='r'?'on':'')+'">👹 Rival <b>'+fmtN(Math.round(tr))+'</b></button></div><div class="dmrows">'+dmgRows(DMGT==='r'?R:P)+'</div></div>'}
+document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('[data-dmt]');if(!b)return;ev.stopPropagation();DMGT=b.dataset.dmt;const p=b.closest('.dmgp');p.querySelectorAll('[data-dmt]').forEach(x=>x.classList.toggle('on',x===b));p.querySelector('.dmrows').innerHTML=dmgRows(DMGT==='r'?R:P)},true);
 let MAGIC=0,HEAVY=0;
 const SP={met:{n:'Meteoro',cd:22,d:'Daño grande en un área'},ref:{n:'Refuerzos',cd:18,d:'Dos guardias que frenan enemigos'},frz:{n:'Pulso gélido',cd:28,d:'Congela un área 3 s'},
  ray:{n:'Rayo en cadena',cd:20,d:'Un rayo que salta entre 6 aliens y a veces los aturde'},gold:{n:'Fiebre de oro',cd:30,d:'Por 8 s cada alien que mates da el doble de oro',inst:1},muro:{n:'Muro de roca',cd:24,d:'Un muro que frena a los aliens de tierra 5 s'},lluv:{n:'Lluvia ácida',cd:24,d:'Veneno en un área que derrite la armadura'},war:{n:'Grito de guerra',cd:30,d:'Tus guardianes atacan más rápido 6 s y tu héroe se cura o revive',inst:1},agu:{n:'Portal',cd:30,d:'Puede mandar para atrás a los aliens de un área'},
@@ -1165,7 +1175,7 @@ const PUS=[['+25% de daño para Ryota Kazan',S=>S.buffs.ryota*=1.25],['+25% de d
 const AUTO=location.hash==='#autoplay',DIFF=window.__diff||[0.3,1.1,0.75,1.15];
 let P,R,mode='start',wave=0,spd=window.__spd||1,flash=0,shake=0,fx=[],pr=[],parts=[],nums=[],pend=[],spellSel=null,selT=null,buildPad=null,eid=0;
 
-function mkHero(S,rival,hl,type){type=type||'takeo';const D=HEROS[type],p=S.path.at(S.path.tot*.36),hm=1+.1*((hl||1)-1);return{type,rival,D,rng:D.rng,fly:D.fly,mag:D.mag,hcd:D.cd,x:p[0],y:p[1],rx:p[0],ry:p[1],hp:D.hp*hm,max:D.hp*hm,dmg:D.dmg*hm,cd:0,cap:D.cap,reach:D.cap>2?30:24,spd:D.spd,dead:0,respT:0,abCd:6,abMax:D.abCd,wolfT:2,lvl:1,dir:-1,atk:0,moving:0,
+function mkHero(S,rival,hl,type){type=type||'takeo';const D=HEROS[type],p=S.path.at(S.path.tot*.36),hm=1+.1*((hl||1)-1);return{type,hl:hl||1,rival,D,rng:D.rng,fly:D.fly,mag:D.mag,hcd:D.cd,x:p[0],y:p[1],rx:p[0],ry:p[1],hp:D.hp*hm,max:D.hp*hm,dmg:D.dmg*hm,cd:0,cap:D.cap,reach:D.cap>2?30:24,spd:D.spd,dead:0,respT:0,abCd:6,abMax:D.abCd,wolfT:2,lvl:1,dir:-1,atk:0,moving:0,
  col:rival?'#ff3b5c':'#38e8ff',scarf:rival?'#ff8a9a':'#f2f6ff',scarf2:rival?'#a01030':'#7ab8ff'}}
 function mkSide(ai,path,rival,cfg){const S={ai,rival,path,pads:PADB.map(p=>({x:p[0],y:rival?720-p[1]:p[1],t:null})),gold:MAP.dbl?420:360,lives:5,deadW:0,en:[],queue:[],spawnT:0,sold:[],
  buffs:Object.fromEntries(ROSTER.map(k=>[k,1])),sp:Object.fromEntries((cfg.spells||['met','ref','frz']).map(k=>[k,4])),aiT:1.5,aiR:1,deck:cfg.deck,lv:cfg.lv,think:cfg.think||1};S.hero=mkHero(S,rival,cfg.hero,cfg.htype);
@@ -1194,7 +1204,7 @@ function elMark(g,e){if(e.dead)return;if(e.markT>0){const y=(e.fly?e.y-16:e.y)-e
 function burstOld(x,y,c,n,sp){sp=sp||90;for(let i=0;i<n&&parts.length<320;i++){const a=Math.random()*6.283,v=sp*(.3+Math.random());parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-25,life:.45+Math.random()*.35,max:.8,c,r:1.3+Math.random()*2.2})}}
 let SPL=0,RNGD=0;
 function cmbM(e){let m=e.markT>0?1.35:1,tg=null;if(e.frzT>0||e.stunT>0){m*=1.25;tg='❄️ ¡COMBO!'}if(SPL&&e.slowT>0&&e.el!=='rock'){m*=1.25;tg='💥 ¡COMBO!'}if(RNGD&&e.blk&&!e.blk.dead&&e.el!=='rock'){m*=1.15;tg=tg||'🛡️ ¡COMBO!'}if(tg&&e.S===P&&!(e.cmbT>0)&&nums.length<26){e.cmbT=1.4;nums.push({x:e.x,y:e.y-e.r*2-22,v:tg,life:.9,big:1})}return m}
-function hit(e,dmg,quiet){const al=!e.dead,h0=e.hp+(e.sh||0);hit0(e,dmg,quiet);if(e.S===P){const sr=CURT?CURT.k:SRC||e.lastSrc;if(CURT||SRC)e.lastSrc=sr;if(sr&&al){const dd=h0-Math.max(0,e.hp)-(e.sh||0);if(dd>0){const D=P.dmgBy||(P.dmgBy={});D[sr]=(D[sr]||0)+dd}}}if(e.wb&&BOSSM)BOSSM.dmg+=Math.max(0,h0-e.hp-(e.sh||0));if(al&&e.dead&&e.S===P)snd(e.boss?'boom':'die',e.boss?.9:.3,.09);if(CURT&&al)talFx(e,dmg)}
+function hit(e,dmg,quiet){const al=!e.dead,h0=e.hp+(e.sh||0);hit0(e,dmg,quiet);if(e.S===P||e.S===R){const sr=CURT?CURT.k:SRC||e.lastSrc;if(CURT||SRC)e.lastSrc=sr;if(sr&&al){const dd=h0-Math.max(0,e.hp)-(e.sh||0);if(dd>0){const D=e.S.dmgBy||(e.S.dmgBy={});D[sr]=(D[sr]||0)+dd}}}if(e.wb&&BOSSM)BOSSM.dmg+=Math.max(0,h0-e.hp-(e.sh||0));if(al&&e.dead&&e.S===P)snd(e.boss?'boom':'die',e.boss?.9:.3,.09);if(CURT&&al)talFx(e,dmg)}
 function hit0(e,dmg,quiet){if(e.dead||e.burT>0)return;
  if(e.sh>0){const a=Math.min(e.sh,dmg);e.sh-=a;dmg-=a;e.shT=3;if(dmg<=0)return}
  let real=dmg*(1-(e.expT>0||e.frogT>0||(e.phys&&MAGIC)?0:e.ar*(HEAVY?0:1)))*(e.frogT>0?1.6:1)*cmbM(e);if(CURT)real=talHit(e,real);e.hp-=real;if(!quiet)e.hitT=.09;
