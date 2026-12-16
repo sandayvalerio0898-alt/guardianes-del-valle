@@ -313,6 +313,10 @@ button.sell.sure{background:#c0283a!important;color:#fff!important;animation:pop
 .dmgi{position:relative}.dmlv{position:absolute;left:0;bottom:0;font-style:normal;font-size:9px;font-weight:900;background:#1d6fd8;color:#fff;border-radius:6px;padding:0 4px;border:1px solid #0c3a7a}
 .bkuse{display:block;width:calc(100% - 24px);margin:8px auto 0;border:0;border-radius:14px;padding:11px;font-weight:900;font-size:16px;color:#3a1a00;background:linear-gradient(#ffe27a,#f09a10);box-shadow:0 4px 0 #8a4a00}.bkuse small{font-size:12px;font-weight:700}
 .chgr{display:grid;grid-template-columns:1fr 1fr;gap:4px;width:100%;margin-top:4px}.chgr .chb{margin:0!important;padding:4px 2px!important;font-size:13px!important}.chgr small{font-size:10px;opacity:.85}.chb.g10{background:linear-gradient(#b07aff,#6a2ad8)!important;border-color:#3a1080!important}
+#pzB{position:absolute;top:58px;right:8px;z-index:5;width:40px;height:40px;border-radius:12px;border:2px solid #6a4a20;background:linear-gradient(#3a2a50,#1d1430);color:#fff;font-size:18px;box-shadow:0 3px 0 #0008}
+.pzp{display:flex;flex-direction:column;align-items:center;gap:10px;width:min(320px,86vw)}.pzp #pzGo{width:100%;font-size:26px}.pzrow{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}
+#ov .pzp .sec{font:800 15px system-ui,sans-serif!important;letter-spacing:0!important;padding:10px 6px!important;background:rgba(40,30,70,.95)!important;border-color:#4a3a7a!important}#ov .pzp .pzq{width:100%;background:rgba(80,20,20,.9)!important;border-color:#a03030!important}
+#ov .gsave{display:block;width:100%;margin:6px 0 10px;padding:12px!important;border-radius:14px;border:2px solid #0c5a2a!important;background:linear-gradient(#3ad07a,#1a8a44)!important;color:#fff;font:900 17px system-ui,sans-serif!important;letter-spacing:0!important}
 .duelb{width:100%;min-height:46px;margin-top:8px;border-radius:16px;background:linear-gradient(#7a4cff,#3a1a9a);border:3px solid #1a0a4a;font:400 24px Bangers,Impact,sans-serif;letter-spacing:1.5px;color:#fff;text-shadow:0 2px 0 #000}
 @keyframes breathe{50%{transform:scale(1.035);filter:brightness(1.12)}}
 .dslot.full img{animation:bob 2.6s ease-in-out infinite}
@@ -509,7 +513,7 @@ i.ok{position:absolute;inset:0;display:grid;place-items:center;font-style:normal
   <button class="spb" data-k="frz" aria-label="Pulso gélido"><canvas width="90" height="90"></canvas><span class="cd"></span></button>
   <div class="gs"><button id="go">Oleada 1</button><button id="sp">Vel. x1</button></div>
  </div>
- <div id="panel" hidden></div>
+ <button id="pzB" aria-label="Pausa">⏸</button><div id="panel" hidden></div>
  <div id="ov" hidden></div>
  <div id="menu" hidden></div>
  <div id="mtip"></div>
@@ -878,8 +882,8 @@ function gate(){if(!ACC.can())return;let g=$('gate');if(!g){g=document.createEle
  g.innerHTML='<div class="gbox"><h1>Guardianes<br>del Valle</h1>'+(st==='sync'?'<p class="gs">☁️ Cargando tu progreso…</p>':st==='load'?'<p class="gs">Cargando…</p>':st==='err'?'<p class="gs">No hay conexión con el servidor. Revisa tu internet.</p><button class="gbtn" onclick="location.reload()">Reintentar</button>':'<p>Entra con tu cuenta de Google para jugar. Tu progreso queda guardado y puedes seguir en cualquier celular.</p><button class="gbtn" data-acc="in"><span class="gG">G</span> Entrar con Google</button>')+'<p class="gm" id="gmsg"></p></div>'}
 function gateMsg(t){const m=$('gmsg');if(m)m.textContent=t;else tipM(t)}
 function gearPanel(){const o=$('ov'),st=AU.st(),u=ACC.user;
- o.innerHTML='<h2>Ajustes</h2><div class="gset"><button data-gs="m" class="'+(st.m?'on':'')+'">🎵 Música<span>'+(st.m?'Prendida':'Apagada')+'</span></button><button data-gs="s" class="'+(st.s?'on':'')+'">🔊 Efectos<span>'+(st.s?'Prendidos':'Apagados')+'</span></button></div>'+(u?'<div class="gacc">☁️ <b>'+(u.displayName||'Jugador')+'</b><small>'+(u.email||'')+'</small><small>Tu progreso se guarda en tu cuenta</small></div><button id="gOut" class="sec">Salir de la cuenta</button>':'')+'<button id="ovb">Listo</button>';o.hidden=false;
- o.querySelectorAll('[data-gs]').forEach(b=>b.onclick=()=>{const k=b.dataset.gs;st[k]=st[k]?0:1;save();AU.apply();gearPanel()});
+ o.innerHTML='<h2>Ajustes</h2><button id="gSave" class="gsave">💾 Guardar partida ahora</button><div class="gset"><button data-gs="m" class="'+(st.m?'on':'')+'">🎵 Música<span>'+(st.m?'Prendida':'Apagada')+'</span></button><button data-gs="s" class="'+(st.s?'on':'')+'">🔊 Efectos<span>'+(st.s?'Prendidos':'Apagados')+'</span></button></div>'+(u?'<div class="gacc">☁️ <b>'+(u.displayName||'Jugador')+'</b><small>'+(u.email||'')+'</small><small>Tu progreso se guarda en tu cuenta</small></div><button id="gOut" class="sec">Salir de la cuenta</button>':'')+'<button id="ovb">Listo</button>';o.hidden=false;
+ o.querySelectorAll('[data-gs]').forEach(b=>b.onclick=()=>{const k=b.dataset.gs;st[k]=st[k]?0:1;save();AU.apply();gearPanel()});{const sb=o.querySelector('#gSave');if(sb)sb.onclick=()=>{save();sb.disabled=true;sb.textContent='⏳ Guardando…';if(!ACC.ref||!ACC.ready){sb.textContent='✅ Guardado en este teléfono';return}clearTimeout(ACC.tm);ACC.ref.set(ACC.pack()).then(()=>{sb.textContent='✅ ¡Guardado en la nube!';snd('coin',.6,0)}).catch(()=>{sb.disabled=false;sb.textContent='❌ No se pudo, toca otra vez'})}}
  $('ovb').onclick=()=>{o.hidden=true};const go=$('gOut');if(go)go.onclick=()=>{o.hidden=true;ACC.logout()}}
 document.addEventListener('click',ev=>{const t=ev.target.closest&&ev.target.closest('[data-lvp],[data-gear]');if(!t||$('menu').hidden)return;ev.stopPropagation();if(t.dataset.gear)gearPanel();else lvPanel()},true);
 function rmenu(){try{if(!$('menu').hidden&&view==='home')renderMenu()}catch(e){}}
@@ -2165,9 +2169,13 @@ document.querySelectorAll('.spb canvas').forEach(c=>spellIcon(c.getContext('2d')
 if(AUTO){SV.first=0;mode='idle';$('ov').hidden=true;startWave()}else boot();
 setTimeout(()=>{try{ACC.init()}catch(e){}},0);
 if(!AUTO){const dq=(new URLSearchParams(location.search).get('duel')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,4);if(dq.length===4)setTimeout(()=>{if(SV.first){SV.first=0;save()}showMenu('home');duelMenu(dq);duelJoin(dq)},1200)}
-let last=performance.now(),tick=0;
+let last=performance.now(),tick=0,PAUSED=0;
+function pauseOpen(){if(PVP&&PVP.st==='play')return tip('En un duelo online no se puede pausar',2);if(!(mode==='wave'||mode==='idle')||!$('ov').hidden)return;PAUSED=1;const o=$('ov'),st=AU.st();o.onclick=null;o.innerHTML='<div class="pzp"><h2>⏸ Pausa</h2><p class="sub">Oleada '+wave+' · '+P.lives+' vidas</p><button id="pzGo">▶️ Continuar</button><div class="pzrow"><button id="pzM" class="sec">🎵 '+(st.m?'Música: sí':'Música: no')+'</button><button id="pzS" class="sec">🔊 '+(st.s?'Efectos: sí':'Efectos: no')+'</button></div><button id="pzQ" class="sec pzq">🏳️ Rendirse</button></div>';o.hidden=false;
+ const tg=k=>{const t=AU.st();t[k]=t[k]?0:1;save();AU.apply();PAUSED=0;o.hidden=true;pauseOpen()};
+ $('pzGo').onclick=()=>{PAUSED=0;o.hidden=true};$('pzM').onclick=()=>tg('m');$('pzS').onclick=()=>tg('s');$('pzQ').onclick=()=>{const b=$('pzQ');if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='¿Seguro? Toca otra vez';return}PAUSED=0;o.hidden=true;matchEndWrap(false,false)}}
+$('pzB').onclick=e=>{e.stopPropagation();pauseOpen()};
 function frame(n){requestAnimationFrame(frame);try{frameBody(n)}catch(err){console.error(err)}}
-function frameBody(n){const raw=Math.min(.05,(n-last)/1000);last=n;if(!$('menu').hidden){T+=raw;return}
+function frameBody(n){const raw=Math.min(.05,(n-last)/1000);last=n;if(!$('menu').hidden){T+=raw;return}if(PAUSED){draw();return}
  if((mode==='wave'||mode==='idle')&&$('ov').hidden){for(let i=0;i<spd;i++)update(raw)}else T+=raw;
  draw();duelTick(raw);wbTick();tick+=raw;if(tipT>0){tipT-=raw;if(tipT<=0)$('tip').classList.remove('on')}if(tick>.12){tick=0;updHud();updBar();if(!$('panel').hidden)refreshPanelBtns()}}
 function refreshPanelBtns(){if(buildPad){$('panel').querySelectorAll('.bt').forEach(b=>b.disabled=P.gold<costOf(P,H[b.dataset.k].up[0]));return}const t=selT;if(!t)return;const n=t.lv<4?costOf(P,H[t.k].up[t.lv]):0;$('panel').querySelectorAll('.up,.pathbtn').forEach(b=>b.disabled=P.gold<n)}
