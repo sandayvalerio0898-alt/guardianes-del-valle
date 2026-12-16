@@ -1699,7 +1699,7 @@ function shards(x,y,n,sp){for(let i=0;i<n;i++){const a=Math.random()*6.283,v=(sp
 function embers(x1,y1,x2,y2,n,c){for(let i=0;i<n;i++){const q=Math.random();P_({k:'spark',x:x1+(x2-x1)*q+(Math.random()-.5)*14,y:y1+(y2-y1)*q+(Math.random()-.5)*14,vx:(Math.random()-.5)*60,vy:-30-Math.random()*60,life:.4+Math.random()*.5,max:.9,c,r:1.2+Math.random()*1.6,g:60,dr:.96})}}
 function shock(x,y,r,c,w){fx.push({t:'shock',x,y,r,c,w:w||6,life:.45,max:.45})}
 function boom(x,y,r,c){fx.push({t:'boom',x,y,r,c,life:.38,max:.38});if(r>=34&&IMG.fx_boom&&fx.filter(f=>f.t==='spr').length<14)sfx('fx_boom',x,y-r*.2,r*1.7,.5,{grow:.5})}
-function sfx(n,x,y,w,life,o){o=o||{};if(n==='fx_boom'&&y>360&&mode!=='menu')snd('boom',.45,.12);fx.push({t:'spr',n,x,y,w,life,max:life,grow:o.grow||0,rot:o.rot||0,spin:o.spin||0,add:o.add||0,pulse:o.pulse||0,fade:o.fade==null?1:o.fade,fx:o.fx,fy:o.fy,ex:o.ex,ey:o.ey})}
+const VXS=.62;function sfx(n,x,y,w,life,o){o=o||{};if(n.startsWith('vx_')){const k=VXS;y+=(1-k)*w*.18;w*=k}if(n==='fx_boom'&&y>360&&mode!=='menu')snd('boom',.45,.12);fx.push({t:'spr',n,x,y,w,life,max:life,grow:o.grow||0,rot:o.rot||0,spin:o.spin||0,add:o.add||0,pulse:o.pulse||0,fade:o.fade==null?1:o.fade,fx:o.fx,fy:o.fy,ex:o.ex,ey:o.ey})}
 function spr(n,x,y,h,dir,sx,sy,rot){const im=IMG[n];if(!im||!im.width)return;const w=h*im.width/im.height;cx.save();cx.translate(x,y);if(rot)cx.rotate(rot);cx.scale(dir*sx,sy);cx.drawImage(im,-w/2,-h,w,h);cx.restore()}
 function sprFlash(n,x,y,h,dir,sx,sy,a){cx.globalCompositeOperation='lighter';cx.globalAlpha=a;spr(n,x,y,h,dir,sx,sy);cx.globalAlpha=1;cx.globalCompositeOperation='source-over'}
 function shadow(x,y,rx,ry){cx.fillStyle='rgba(0,0,0,.32)';cx.beginPath();cx.ellipse(x,y,rx,ry,0,0,7);cx.fill()}
