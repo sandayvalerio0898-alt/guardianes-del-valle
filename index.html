@@ -873,11 +873,13 @@ const ACC={user:null,ref:null,ready:false,busy:0,again:0,tm:null,auth:null,db:nu
  async onUser(u){this.user=u;this.ready=false;this.ref=null;if(!u){this.st='out';gate();rmenu();return}this.st='sync';gate();rmenu();
   try{this.ref=this.db.collection('users').doc(u.uid);const sn=await this.ref.get();
    if(sn.exists){const d=sn.data();let c=null;try{c=fixSave(JSON.parse(d.sv));Object.assign(c,{coins:d.coins,troph:d.troph,plv:d.plv,xp:d.xp,ess:d.ess,cry:d.cry})}catch(e){}
-    if(c){SV=c;try{localStorage.setItem('gv_save',JSON.stringify(SV))}catch(e){}this.ready=true}else{this.ready=true;this.push(1)}}
-   else{this.ready=true;await this.ref.set(this.pack())}
+    let loc=null;try{loc=JSON.parse(localStorage.getItem('gv_save')||'null')}catch(e){}
+    if(c&&loc&&(!loc.uid||loc.uid===u.uid)&&(+loc.ts||0)>(+c.ts||0)+1000){this.ready=true;SV.uid=u.uid;try{localStorage.setItem('gv_save',JSON.stringify(SV))}catch(e){}this.push(1)}
+    else if(c){SV=c;SV.uid=u.uid;try{localStorage.setItem('gv_save',JSON.stringify(SV))}catch(e){}this.ready=true}else{this.ready=true;this.push(1)}}
+   else{this.ready=true;SV.uid=u.uid;await this.ref.set(this.pack())}
    this.st='in';gate();mailCloud();try{showMenu(view==='detail'?'coll':view||'home')}catch(e){rmenu()}}catch(e){this.st='err';this.ready=false;gate()}},
- push(now){if(!this.ref||!this.ready)return;clearTimeout(this.tm);this.tm=setTimeout(()=>this.write(),now?50:2500)},
- write(){if(this.busy){this.again=1;return}this.busy=1;this.ref.set(this.pack()).then(()=>{this.bad=0}).catch(e=>{this.bad=(this.bad||0)+1;setTimeout(()=>this.push(),Math.min(120000,15000*this.bad))}).finally(()=>{this.busy=0;if(this.again){this.again=0;this.push()}})}};
+ push(now){if(!this.ref||!this.ready)return;clearTimeout(this.tm);this.tm=setTimeout(()=>this.write(),now?50:1200)},
+ write(){if(!this.ref||!this.ready)return;clearTimeout(this.tm);if(this.busy){this.again=1;return}this.busy=1;this.ref.set(this.pack()).then(()=>{this.bad=0;this.ok=Date.now()}).catch(e=>{this.bad=(this.bad||0)+1;if(this.bad===2)tipM('⚠️ No se pudo guardar en la nube; tu progreso queda en este teléfono');setTimeout(()=>this.push(),Math.min(60000,8000*this.bad))}).finally(()=>{this.busy=0;if(this.again){this.again=0;this.push()}})}};
 function gate(){if(!ACC.can())return;let g=$('gate');if(!g){g=document.createElement('div');g.id='gate';document.body.appendChild(g)}
  const st=ACC.st;if(st==='in'&&ACC.ready){g.hidden=true;return}g.hidden=false;
  g.innerHTML='<div class="gbox"><h1>Guardianes<br>del Valle</h1>'+(st==='sync'?'<p class="gs">☁️ Cargando tu progreso…</p>':st==='load'?'<p class="gs">Cargando…</p>':st==='err'?'<p class="gs">No hay conexión con el servidor. Revisa tu internet.</p><button class="gbtn" onclick="location.reload()">Reintentar</button>':'<p>Entra con tu cuenta de Google para jugar. Tu progreso queda guardado y puedes seguir en cualquier celular.</p><button class="gbtn" data-acc="in"><span class="gG">G</span> Entrar con Google</button>')+'<p class="gm" id="gmsg"></p></div>'}
@@ -1828,6 +1830,7 @@ function fixSave(s){const n=newSave();for(const k in n)if(s[k]===undefined)s[k]=
 function loadSave(){try{const s=JSON.parse(localStorage.getItem('gv_save')||'null');if(s&&s.v===1)return fixSave(s)}catch(e){}return fixSave(newSave())}
 const chOf=k=>SV.ch[k]||SV.hs[k],nameOf=k=>H[k]?H[k].n:HEROS[k].n,roleOf=k=>H[k]?H[k].r:HEROS[k].t;
 let SV=loadSave(),dbRef=null,saveBusy=0,saveAgain=0;
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){try{localStorage.setItem('gv_save',JSON.stringify(SV))}catch(e){}try{ACC.write()}catch(e){}}});addEventListener('pagehide',()=>{try{ACC.write()}catch(e){}});
 function save(){SV.ts=Date.now();if(SV.decks){SV.decks[SV.dsel||0]={deck:SV.deck.slice(),hero:SV.hsel,spells:(SV.spells||[]).slice()}}const j=JSON.stringify(SV);try{localStorage.setItem('gv_save',j)}catch(e){}try{ACC.push()}catch(e){}
  if(dbRef){if(saveBusy){saveAgain=1;return}saveBusy=1;Promise.resolve().then(()=>dbRef.set({json:j})).catch(()=>{}).finally(()=>{saveBusy=0;if(saveAgain){saveAgain=0;save()}})}}
 if(SV.roadV!==2){const old=SV.roadC||[];SV.roadC=[];ROAD.forEach((r,i)=>{if(SV.troph<r[0])return;const o=r[1];if(o.f&&!chOf(o.f[0]).u)return;if(o.s&&!SV.spU.includes(o.s))return;SV.roadC.push(rk(i))});SV.roadV=2;try{localStorage.setItem('gv_save',JSON.stringify(SV))}catch(e){}}

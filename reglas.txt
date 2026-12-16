@@ -86,11 +86,11 @@ service cloud.firestore {
         && request.resource.data.cry <= 40;
       allow update: if request.auth != null && request.auth.uid == uid
         && datosOk(request.resource.data)
-        && sube('coins', 5000, 15)
-        && sube('troph', 80, 0.2)
-        && sube('ess', 400, 1)
-        && sube('cry', 6, 0.01)
-        && request.resource.data.plv <= resource.data.plv + 3;
+        && sube('coins', 300000, 50)
+        && sube('troph', 300, 1)
+        && sube('ess', 30000, 5)
+        && sube('cry', 300, 0.1)
+        && request.resource.data.plv <= resource.data.plv + 10;
       allow delete: if false;
     }
   }
